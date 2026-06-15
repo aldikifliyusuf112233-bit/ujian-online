@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian Online HOTS TKJ/TJKT</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --bg-color: #f5f6fa;
+            --card-bg: #ffffff;
+            --text-color: #2f3640;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .header p {
+            margin: 0.5rem 0 0 0;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .biodata-card, .quiz-card, .result-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        .question-number {
+            font-weight: bold;
+            color: var(--secondary-color);
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .question-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .options-list {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .option-item {
+            margin-bottom: 0.8rem;
+        }
+
+        .option-item label {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .option-item label:hover {
+            background-color: #f8f9fa;
+        }
+
+        .option-item input[type="radio"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+
+        .result-card {
+            display: none;
+            text-align: center;
+        }
+
+        .score-display {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #2ecc71;
+            margin: 1rem 0;
+        }
+
+        .wa-btn {
+            background-color: #25D366;
+        }
+
+        .wa-btn:hover {
+            background-color: #20ba5a;
+        }
+
+        @media (max-width: 600px) {
+            .container { margin: 1rem auto; }
+            .biodata-card, .quiz-card, .result-card { padding: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Ujian Akhir Semester - HOTS TKJ/TJKT</h1>
+        <p>Mata Pelajaran: Teknik Komputer dan Jaringan</p>
+    </div>
+
+    <div class="container">
+        <div class="biodata-card" id="biodataSection">
+            <h3>Biodata Peserta Ujian</h3>
+            <div class="form-group">
+                <label for="nama">Nama Lengkap:</label>
+                <input type="text" id="nama" placeholder="Masukkan nama lengkap Anda" required>
+            </div>
+            <div class="form-group">
+                <label for="kelas">Kelas:</label>
+                <input type="text" id="kelas" placeholder="Contoh: XII TKJ 1" required>
+            </div>
+            <button type="button" class="btn" onclick="startExam()">Mulai Ujian</button>
+        </div>
+
+        <form id="quizForm" style="display: none;">
+            <div id="questionsContainer"></div>
+            <button type="button" class="btn" style="margin-top: 1rem;" onclick="hitungSkor()">Selesai & Hitung Nilai</button>
+        </form>
+
+        <div class="result-card" id="resultSection">
+            <h2>Ujian Selesai!</h2>
+            <p>Terima kasih telah menyelesaikan ujian.</p>
+            <div class="score-display" id="totalScore">0</div>
+            <p id="studentInfo"></p>
+            <blockquote style="background: #fff5d7; padding: 1rem; border-left: 4px solid #f39c12; margin: 1.5rem 0; text-align: left;">
+                <strong>PENTING:</strong> Klik tombol di bawah ini untuk mengirimkan hasil ujian langsung ke WhatsApp Guru agar nilaimu dapat diinput ke buku nilai.
+            </blockquote>
+            <button type="button" class="btn wa-btn" onclick="kirimWhatsApp()">Kirim Nilai ke WhatsApp Guru</button>
+        </div>
+    </div>
+
+    <script>
+        // Data Soal dan Kunci Jawaban
+        const examData = [
+            { q: "Sebuah sekolah memiliki 3 laboratorium komputer yang sering mengalami keterlambatan akses internet saat jam praktik. Langkah pertama yang paling tepat dilakukan teknisi adalah...", a: ["Mengganti seluruh komputer dengan spesifikasi terbaru", "Menambah jumlah guru pengawas", "Menganalisis penggunaan bandwidth dan trafik jaringan", "Menginstal ulang sistem operasi semua komputer", "Menghapus seluruh file pengguna"], c: 2 },
+            { q: "Sebuah perusahaan menggunakan topologi star. Ketika switch utama mati, dampak yang paling mungkin terjadi adalah...", a: ["Hanya satu komputer yang terputus", "Seluruh jaringan tidak dapat berkomunikasi", "Jaringan menjadi lebih cepat", "Router otomatis menggantikan switch", "Printer tetap dapat digunakan tanpa jaringan"], c: 1 },
+            { q: "Administrator menemukan banyak paket broadcast yang menyebabkan jaringan lambat. Solusi yang paling efektif adalah...", a: ["Menambah monitor komputer", "Mengganti keyboard pengguna", "Menerapkan VLAN pada jaringan", "Menambah wallpaper komputer", "Menghapus antivirus"], c: 2 },
+            { q: "Sebuah kantor memiliki IP 192.168.10.0/24 dan ingin membagi menjadi 4 subnet yang sama besar. Berapa subnet mask yang tepat?", a: ["/25", "/26", "/27", "/28", "/29"], c: 1 },
+            { q: "Ketika melakukan troubleshooting jaringan, langkah paling tepat sebelum mengganti perangkat adalah...", a: ["Memastikan sumber masalah melalui pengujian", "Membeli perangkat baru", "Memformat hard disk", "Menghapus driver jaringan", "Mengubah nama komputer"], c: 0 },
+            { q: "Sebuah server sering mengalami overload karena banyaknya permintaan akses. Solusi terbaik adalah...", a: ["Mengurangi kapasitas RAM", "Menambahkan load balancing", "Menghapus sistem keamanan", "Menonaktifkan server cadangan", "Mengurangi bandwidth"], c: 1 },
+            { q: "Jika kabel UTP terpasang tetapi indikator link tidak menyala, kemungkinan penyebab utama adalah...", a: ["Resolusi monitor terlalu tinggi", "Kabel atau konektor mengalami kerusakan", "Keyboard tidak terhubung", "Antivirus aktif", "Browser belum diperbarui"], c: 1 },
+            { q: "Sebuah perusahaan ingin memisahkan jaringan keuangan dan jaringan umum tanpa menambah perangkat fisik. Teknologi yang tepat adalah...", a: ["NAT", "DHCP", "VLAN", "FTP", "DNS"], c: 2 },
+            { q: "Seorang teknisi menemukan IP komputer berubah-ubah secara otomatis. Hal tersebut menunjukkan penggunaan layanan...", a: ["DNS", "DHCP", "HTTP", "SMTP", "FTP"], c: 1 },
+            { q: "Manakah tindakan yang paling tepat untuk meningkatkan keamanan jaringan Wi-Fi perusahaan?", a: ["Menyembunyikan monitor", "Menggunakan WPA3 dan password kuat", "Mengurangi jumlah komputer", "Menahpus browser", "Menambah wallpaper"], c: 1 },
+            { q: "Fungsi utama DNS dalam sebuah jaringan adalah...", a: ["Mengatur bandwidth", "Menerjemahkan nama domain menjadi alamat IP", "Menyimpan file pengguna", "Mengatur printer", "Menghapus virus"], c: 1 },
+            { q: "Seorang pengguna dapat mengakses IP server tetapi tidak dapat mengakses nama domainnya. Kemungkinan masalah terdapat pada...", a: ["RAM", "DNS", "Hard disk", "Keyboard", "VGA"], c: 1 },
+            { q: "Sebuah router digunakan untuk menghubungkan dua jaringan berbeda. Fungsi utama router tersebut adalah...", a: ["Menambah RAM komputer", "Menghubungkan dan mengarahkan paket antar jaringan", "Mengganti IP komputer", "Menghapus file server", "Menampilkan website"], c: 1 },
+            { q: "Jika sebuah perusahaan ingin menyediakan layanan email internal, protokol yang paling terkait adalah...", a: ["SMTP", "DHCP", "ARP", "ICMP", "SNMP"], c: 0 },
+            { q: "Ketika ping ke gateway gagal tetapi koneksi fisik normal, langkah berikutnya adalah...", a: ["Memeriksa konfigurasi IP", "Mengganti monitor", "Menambah RAM", "Menghapus browser", "Menginstal game"], c: 0 },
+            { q: "Perangkat yang bekerja pada Layer 2 OSI adalah...", a: ["Hub", "Switch", "Router", "Modem", "Server"], c: 1 },
+            { q: "Tujuan utama penerapan firewall adalah...", a: ["Mempercepat monitor", "Mengontrol lalu lintas jaringan yang diizinkan", "Menambah kapasitas hard disk", "Mengubah alamat MAC", "Memperbesar bandwidth ISP"], c: 1 },
+            { q: "Sebuah perusahaan ingin menghemat alamat IPv4. Solusi yang paling tepat adalah...", a: ["Menggunakan NAT", "Menghapus DNS", "Menonaktifkan DHCP", "Menambah switch", "Menghapus gateway"], c: 0 },
+            { q: "Kegagalan hard disk server dapat diminimalkan dengan...", a: ["RAID", "Wallpaper", "Browser", "Mouse cadangan", "Speaker tambahan"], c: 0 },
+            { q: "Mengapa dokumentasi jaringan sangat penting?", a: ["Mempercantik laporan", "Mempermudah pengelolaan dan troubleshooting", "Menghemat listrik", "Mengurangi pengguna", "Memperbesar monitor"], c: 1 },
+            { q: "Apa keuntungan utama virtualisasi server?", a: ["Menambah ukuran monitor", "Mengurangi kebutuhan perangkat fisik", "Menghapus kebutuhan jaringan", "Menghilangkan backup", "Mengurangi keamanan"], c: 1 },
+            { q: "Seorang administrator ingin mengetahui jalur paket menuju server tujuan. Perintah yang digunakan adalah...", a: ["Ping", "Tracert", "Ipconfig", "Netstat", "Format"], c: 1 },
+            { q: "Jika sebuah jaringan sering mengalami konflik IP, penyebab yang paling mungkin adalah...", a: ["Dua perangkat menggunakan IP yang sama", "RAM penuh", "Browser rusak", "Monitor mati", "Hard disk penuh"], c: 0 },
+            { q: "Keuntungan utama topologi star dibanding bus adalah...", a: ["Biaya lebih murah", "Kerusakan satu kabel tidak memengaruhi seluruh jaringan", "Tidak membutuhkan switch", "Tidak memerlukan kabel", "Lebih lambat"], c: 1 },
+            { q: "Fungsi subnetting adalah...", a: ["Menambah virus", "Membagi jaringan menjadi beberapa bagian yang lebih efisien", "Menghapus router", "Mengganti MAC Address", "Mengurangi RAM"], c: 1 },
+            { q: "Protokol yang digunakan untuk transfer file adalah...", a: ["FTP", "DNS", "DHCP", "SMTP", "ICMP"], c: 0 },
+            { q: "Apa risiko utama jika password administrator mudah ditebak?", a: ["Kinerja monitor menurun", "Akses tidak sah ke sistem", "Bandwidth bertambah", "Printer rusak", "Hard disk menjadi lambat"], c: 1 },
+            { q: "Pada model OSI, alamat IP bekerja pada layer...", a: ["Physical", "Data Link", "Network", "Session", "Presentation"], c: 2 },
+            { q: "Perangkat yang berfungsi meneruskan sinyal tanpa analisis data adalah...", a: ["Router", "Switch", "Hub", "Firewall", "Server"], c: 2 },
+            { q: "Tujuan penggunaan VPN adalah...", a: ["Menambah RAM", "Membuat koneksi aman melalui jaringan publik", "Menghapus IP Address", "Mengurangi keamanan", "Menambah virus"], c: 1 },
+            { q: "Saat membangun jaringan sekolah, aspek yang harus diprioritaskan adalah...", a: ["Warna kabel", "Kebutuhan pengguna dan skalabilitas", "Bentuk mouse", "Jenis wallpaper", "Merk monitor"], c: 1 },
+            { q: "Fungsi gateway dalam jaringan adalah...", a: ["Penghubung ke jaringan lain", "Penyimpan file", "Pengganti switch", "Penghapus virus", "Penguat speaker"], c: 0 },
+            { q: "Apa manfaat penggunaan UPS pada server?", a: ["Menambah kecepatan internet", "Menyediakan daya cadangan saat listrik padam", "Mengganti router", "Menghapus file sementara", "Menambah bandwidth"], c: 1 },
+            { q: "Ketika melakukan backup data, prinsip yang paling tepat adalah...", a: ["Backup setelah data hilang", "Backup secara berkala dan terjadwal", "Backup satu kali saja", "Tidak perlu backup", "Backup hanya file kecil"], c: 1 },
+            { q: "Jika bandwidth internet terbatas dan digunakan banyak pengguna, solusi yang tepat adalah...", a: ["QoS (Quality of Service)", "Menghapus DNS", "Menambah wallpaper", "Mengganti keyboard", "Menghapus DHCP"], c: 0 },
+            { q: "Perangkat yang paling tepat digunakan untuk menghubungkan jaringan LAN dengan internet adalah...", a: ["Router", "Hub", "NIC", "RAM", "Printer"], c: 0 },
+            { q: "Mengapa IPv6 dikembangkan?", a: ["Karena IPv4 terlalu cepat", "Karena keterbatasan jumlah alamat IPv4", "Karena DNS tidak berfungsi", "Karena router tidak digunakan", "Karena switch rusak"], c: 1 },
+            { q: "Tujuan utama monitoring jaringan adalah...", a: ["Mengetahui kondisi jaringan secara real-time", "Mengurangi jumlah komputer", "Menghapus data server", "Mengganti IP setiap hari", "Menambah virus"], c: 0 },
+            { q: "Jika sebuah server web tidak dapat diakses dari internet tetapi bisa diakses lokal, kemungkinan masalah terdapat pada...", a: ["NAT atau firewall", "Mouse", "Monitor", "Speaker", "Keyboard"], c: 0 },
+            { q: "Fungsi utama proxy server adalah...", a: ["Menjadi perantara akses klien ke internet", "Menghapus RAM", "Mengganti switch", "Menambah virus", "Menghapus DNS"], c: 0 },
+            { q: "Pada jaringan besar, penggunaan VLAN dapat meningkatkan...", a: ["Keamanan dan efisiensi jaringan", "Ukuran monitor", "Kapasitas printer", "Warna kabel", "Jumlah mouse"], c: 0 },
+            { q: "Apa yang harus dilakukan ketika menemukan aktivitas login mencurigakan pada server?", a: ["Mengabaikannya", "Melakukan investigasi log dan mengamankan akun", "Menghapus monitor", "Menambah bandwidth", "Mengganti wallpaper"], c: 1 },
+            { q: "Keuntungan cloud computing bagi perusahaan adalah...", a: ["Fleksibilitas dan skalabilitas sumber daya", "Tidak membutuhkan internet", "Menghilangkan keamanan", "Menghapus backup", "Mengurangi penyimpanan"], c: 0 },
+            { q: "Jika sebuah website sering down karena lonjakan pengunjung, solusi yang tepat adalah...", a: ["Menambah server atau load balancing", "Menghapus DNS", "Mengurangi kapasitas server", "Menghapus cache browser pengguna", "Menonaktifkan internet"], c: 0 },
+            { q: "Perintah ipconfig digunakan untuk...", a: ["Menampilkan konfigurasi jaringan pada komputer Windows", "Menghapus file", "Memformat hard disk", "Menginstal aplikasi", "Mengganti MAC Address"], c: 0 },
+            { q: "Salah satu ciri serangan phishing adalah...", a: ["Email meminta informasi sensitif secara mencurigakan", "Komputer menjadi lebih cepat", "RAM bertambah", "Bandwidth meningkat", "Printer tidak mencetak"], c: 0 },
+            { q: "Dalam perencanaan jaringan sekolah baru, faktor yang harus diperhatikan adalah...", a: ["Jumlah pengguna saat ini dan masa depan", "Warna cat ruangan", "Bentuk meja komputer", "Jenis speaker", "Merk mouse"], c: 0 },
+            { q: "Jika switch mendukung PoE (Power over Ethernet), manfaat utamanya adalah...", a: ["Mengirim daya listrik melalui kabel jaringan", "Menambah bandwidth ISP", "Menghapus virus", "Mengganti router", "Menghapus DNS"], c: 0 },
+            { q: "Apa alasan utama penggunaan server terpusat pada laboratorium komputer?", a: ["Memudahkan pengelolaan dan kontrol data", "Memperbanyak kabel", "Menambah biaya operasional", "Mengurangi keamanan", "Menghapus jaringan"], c: 0 },
+            { q: "Sebuah sekolah ingin menerapkan sistem pembelajaran berbasis digital yang dapat diakses dari mana saja. Infrastruktur yang paling tepat adalah...", a: ["Standalone Computer", "Peer to Peer Sederhana", "Cloud Server dan Internet Terintegrasi", "Komputer tanpa jaringan", "Hub tanpa koneksi internet"], c: 2 }
+        ];
+
+        let namaSiswa = "";
+        let kelasSiswa = "";
+        let skorAkhir = 0;
+        const noTargetWA = "6283198636463"; // Format internasional tanpa tanda '+'
+
+        // Memulai Ujian setelah Biodata Diisi
+        function startExam() {
+            namaSiswa = document.getElementById('nama').value.trim();
+            kelasSiswa = document.getElementById('kelas').value.trim();
+
+            if (namaSiswa === "" || kelasSiswa === "") {
+                alert("Harap isi Nama dan Kelas terlebih dahulu!");
+                return;
+            }
+
+            document.getElementById('biodataSection').style.display = 'none';
+            document.getElementById('quizForm').style.display = 'block';
+
+            renderQuestions();
+        }
+
+        // Generate Elemen Soal ke HTML
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            const opsiLabel = ['A', 'B', 'C', 'D', 'E'];
+            
+            examData.forEach((data, index) => {
+                let questionHTML = `
+                    <div class="quiz-card">
+                        <div class="question-number">Soal Nomor ${index + 1}</div>
+                        <div class="question-text">${data.q}</div>
+                        <ul class="options-list">
+                `;
+
+                data.a.forEach((option, i) => {
+                    questionHTML += `
+                        <li class="option-item">
+                            <label>
+                                <input type="radio" name="soal_${index}" value="${i}" required>
+                                <span><strong>${opsiLabel[i]}.</strong> ${option}</span>
+                            </label>
+                        </li>
+                    `;
+                });
+
+                questionHTML += `</ul></div>`;
+                container.innerHTML += questionHTML;
+            });
+        }
+
+        // Menghitung Skor Nilai Siswa
+        function hitungSkor() {
+            let benar = 0;
+            let belumDijawab = false;
+
+            for (let i = 0; i < examData.length; i++) {
+                const selected = document.querySelector(`input[name="soal_${i}"]:checked`);
+                if (!selected) {
+                    belumDijawab = true;
+                } else {
+                    if (parseInt(selected.value) === examData[i].c) {
+                        benar++;
+                    }
+                }
+            }
+
+            if (belumDijawab) {
+                const konfirmasi = confirm("Ada soal yang belum Anda jawab. Apakah Anda yakin ingin menyelesaikan ujian?");
+                if (!konfirmasi) return;
+            }
+
+            // Hitung nilai akhir skala 100
+            skorAkhir = (benar / examData.length) * 100;
+
+            document.getElementById('quizForm').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'block';
+            document.getElementById('totalScore').innerText = skorAkhir.toFixed(1);
+            document.getElementById('studentInfo').innerHTML = `<strong>Nama:</strong> ${namaSiswa} <br> <strong>Kelas:</strong> ${kelasSiswa}`;
+            
+            // Scroll otomatis ke tampilan nilai paling atas
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        // Fungsi Kirim ke WhatsApp Terintegrasi API
+        function kirimWhatsApp() {
+            const opsiLabel = ['A', 'B', 'C', 'D', 'E'];
+            let rincianJawaban = "";
+
+            // Mengompilasi jawaban ringkas siswa untuk laporan guru (misal: 1:A, 2:C, 3:B)
+            for (let i = 0; i < examData.length; i++) {
+                const selected = document.querySelector(`input[name="soal_${i}"]:checked`);
+                const jawabanHuruf = selected ? opsiLabel[parseInt(selected.value)] : "-";
+                rincianJawaban += `${i+1}:${jawabanHuruf}${ (i+1) % 5 === 0 ? '%0A' : '  ' }`;
+            }
+
+            // Template teks pesan WhatsApp
+            const textPesan = 
+`*LAPORAN HASIL UJIAN SISWA*
+===========================
+*Mata Pelajaran :* HOTS TKJ/TJKT
+*Nama Lengkap* : ${namaSiswa}
+*Kelas* : ${kelasSiswa}
+*NILAI AKHIR* : *${skorAkhir.toFixed(1)}*
+===========================
+*Rincian Jawaban Siswa:*
+${rincianJawaban}
+Dikirim otomatis via Aplikasi Ujian Web Jaringan.`;
+
+            // Membuat URL WhatsApp Link API
+            const urlWA = `https://api.whatsapp.com/send?phone=${noTargetWA}&text=${textPesan}`;
+            
+            // Buka WhatsApp di tab baru
+            window.open(urlWA, '_blank');
+        }
+    </script>
+</body>
+</html>
